@@ -1,0 +1,9 @@
+Package: com.xxhtpnxx.phongtro
+Name: Phòng Trọ
+Version: 2.0.0
+Architecture: iphoneos-arm64
+Description: Quản lý nhiều nhà trọ: phòng, người thuê, dịch vụ tự thêm, hoá đơn, công nợ.
+Maintainer: xxhtpnxx
+Author: xxhtpnxx
+Section: Utilities
+Depends: firmware (>= 14.0)

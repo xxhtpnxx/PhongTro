@@ -1,0 +1,6 @@
+#!/bin/sh
+# Refresh the home screen so the app icon appears
+if [ -d /var/jb/Applications/PhongTro.app ]; then
+  uicache -p /var/jb/Applications/PhongTro.app 2>/dev/null || uicache -a 2>/dev/null
+fi
+exit 0

@@ -6,9 +6,9 @@
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
 
-    NSArray *roots = @[[HousesVC new], [DebtVC new], [SettingsVC new]];
-    NSArray *titles = @[@"Nhà trọ", @"Công nợ", @"Cài đặt"];
-    NSArray *icons = @[@"house.fill", @"banknote", @"gearshape.fill"];
+    NSArray *roots = @[[StatsVC new], [HousesVC new], [DebtVC new], [SettingsVC new]];
+    NSArray *titles = @[@"Tổng quan", @"Nhà trọ", @"Công nợ", @"Cài đặt"];
+    NSArray *icons = @[@"chart.bar.xaxis", @"house.fill", @"banknote", @"gearshape.fill"];
 
     NSMutableArray *navs = [NSMutableArray array];
     for (NSUInteger i = 0; i < roots.count; i++) {

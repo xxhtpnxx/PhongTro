@@ -8,7 +8,7 @@ include $(THEOS)/makefiles/common.mk
 APPLICATION_NAME = PhongTro
 
 PhongTro_FILES = $(wildcard *.m)
-PhongTro_FRAMEWORKS = UIKit CoreGraphics
+PhongTro_FRAMEWORKS = UIKit CoreGraphics CoreImage
 PhongTro_CFLAGS = -fobjc-arc -Wno-deprecated-declarations
 PhongTro_CODESIGN_FLAGS = -Sentitlements.plist
 

@@ -69,6 +69,7 @@
     __weak typeof(self) ws = self;
     PTStore *s = PTStore.shared;
     self.title = _h[@"name"];
+    NSMutableDictionary *curHouse = _h;
     NSArray *rooms = _h[@"rooms"];
     NSMutableArray *secs = [NSMutableArray array];
 
@@ -130,6 +131,8 @@
                      foot:@"Vuốt sang trái để xoá phòng."]];
 
     [secs addObject:[PTSection title:@"Nhà này" rows:@[
+        [PTRow button:[NSString stringWithFormat:@"⚡ Ghi điện nước cả nhà · tháng %@", PTMonth()] color:PTTint()
+                  tap:^(UIView *src) { [ws.navigationController pushViewController:[[MeterVC alloc] initWithHouse:curHouse] animated:YES]; }],
         [PTRow button:[NSString stringWithFormat:@"Dịch vụ & đơn giá (%lu)", (unsigned long)[_h[@"services"] count]]
                 color:PTTint() tap:^(UIView *src) { [ws openServices]; }],
         [PTRow button:@"Sửa tên / địa chỉ nhà" color:PTTint() tap:^(UIView *src) { [ws editHouse]; }],

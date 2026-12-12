@@ -137,8 +137,7 @@ void PTSheet(UIViewController *vc, NSString *title, UIView *source, NSArray<NSAr
 }
 
 void PTRefreshBadge(UIViewController *vc) {
-    NSArray *items = vc.tabBarController.tabBar.items;
-    if (items.count < 2) return;
     NSUInteger n = PTStore.shared.unpaidBills.count;
-    ((UITabBarItem *)items[1]).badgeValue = n ? [NSString stringWithFormat:@"%lu", (unsigned long)n] : nil;
+    for (UITabBarItem *it in vc.tabBarController.tabBar.items)
+        if (it.tag == 2) it.badgeValue = n ? [NSString stringWithFormat:@"%lu", (unsigned long)n] : nil;
 }

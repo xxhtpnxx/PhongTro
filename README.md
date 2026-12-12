@@ -3,6 +3,9 @@
 App Objective-C + UIKit, build bằng Theos. iOS 14 trở lên, arm64/arm64e. Đã nhắm tới iPhone 14 Pro Max + Dopamine.
 
 ## Tính năng
+- **Tổng quan**: đã thu tháng này (so với tháng trước), còn nợ, tỉ lệ lấp đầy, số phòng đã tính tiền; biểu đồ thu/nợ 6 tháng; tiền phòng theo nhà.
+- **Ghi điện nước cả nhà một lượt**: một màn cho mọi phòng, nút Tiếp trên bàn phím, tạm tính, lưu nháp, tạo hoá đơn hàng loạt.
+- **Ảnh hoá đơn + mã QR VietQR**: ảnh gọn để gửi Zalo, mã QR tự điền số tiền và nội dung chuyển khoản (cài tài khoản trong Cài đặt).
 - **Nhiều nhà**: bảng tổng hợp tất cả các nhà (phòng đang thuê, tiền thu/tháng, công nợ), thêm/sửa/xoá nhà, chuyển nhanh giữa các nhà.
 - **Phòng** (bảng kẻ ô): Phòng / Người thuê / Giá / Còn nợ, lọc Tất cả / Đang thuê / Trống / Còn nợ.
 - **Người thuê**: họ tên, SĐT (gọi / sao chép), ngày vào ở, trả phòng.
@@ -35,4 +38,7 @@ Cài `.deb` bằng Sileo / Zebra / Filza. Nếu không thấy icon: `uicache -a`
 | `BillVC.m` | Hoá đơn |
 | `ServicesVC.m`, `ServiceEditVC.m` | Dịch vụ & thêm/sửa dịch vụ |
 | `DebtVC.m` | Công nợ |
-| `SettingsVC.m` | Giao diện, sao lưu |
+| `SettingsVC.m` | Giao diện, tài khoản ngân hàng, sao lưu |
+| `StatsVC.m` | Tab Tổng quan, biểu đồ |
+| `MeterVC.m` | Ghi điện nước cả nhà |
+| `PTInvoice.m`, `InvoiceVC.m` | Vẽ ảnh hoá đơn, mã VietQR |

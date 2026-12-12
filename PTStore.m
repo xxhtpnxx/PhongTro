@@ -121,8 +121,8 @@ static NSString *PTID(void) { return NSUUID.UUID.UUIDString; }
 
 #pragma mark - Bills
 
-- (NSMutableDictionary *)billForRoom:(NSMutableDictionary *)r house:(NSDictionary *)h
-                            readings:(NSDictionary *)readings other:(double)other month:(NSString *)month {
+- (NSArray *)linesForRoom:(NSDictionary *)r house:(NSDictionary *)h readings:(NSDictionary *)readings
+                    other:(double)other total:(double *)outTotal {
     NSMutableArray *lines = [NSMutableArray array];
     void (^line)(NSString *, NSString *, NSString *, double, double) =
         ^(NSString *name, NSString *qty, NSString *note, double price, double amount) {
@@ -146,7 +146,6 @@ static NSString *PTID(void) { return NSUUID.UUID.UUIDString; }
             line(s[@"name"], [NSString stringWithFormat:@"%@ %@", PTQty(used), unit],
                  [NSString stringWithFormat:@"%@ → %@", PTQty(old), PTQty(now)], price, used * price);
             total += used * price;
-            r[@"meter"][s[@"id"]] = @(now);
         } else {
             NSString *qty = kind == PTKindFixed ? PTQty(use) : [NSString stringWithFormat:@"%@ %@", PTQty(use), unit];
             line(s[@"name"], qty, @"", price, use * price);
@@ -154,7 +153,25 @@ static NSString *PTID(void) { return NSUUID.UUID.UUIDString; }
         }
     }
     if (other > 0) { line(@"Phụ phí khác", @"1", @"", other, other); total += other; }
+    if (outTotal) *outTotal = total;
+    return lines;
+}
 
+- (double)previewTotalForRoom:(NSDictionary *)room house:(NSDictionary *)house readings:(NSDictionary *)readings {
+    double t = 0;
+    [self linesForRoom:room house:house readings:readings other:0 total:&t];
+    return t;
+}
+
+- (NSMutableDictionary *)billForRoom:(NSMutableDictionary *)r house:(NSDictionary *)h
+                            readings:(NSDictionary *)readings other:(double)other month:(NSString *)month {
+    double total = 0;
+    NSArray *lines = [self linesForRoom:r house:h readings:readings other:other total:&total];
+    for (NSDictionary *s in h[@"services"]) {
+        if ([s[@"kind"] integerValue] != PTKindMeter || [self useOf:s room:r] <= 0) continue;
+        NSNumber *nv = readings[s[@"id"]];
+        if (nv) r[@"meter"][s[@"id"]] = nv;
+    }
     NSMutableDictionary *b = [@{@"id": PTID(), @"month": month, @"lines": lines, @"total": @(total),
                                 @"paid": @NO, @"paidMonth": @""} mutableCopy];
     [r[@"bills"] insertObject:b atIndex:0];
@@ -216,8 +233,28 @@ static NSString *PTID(void) { return NSUUID.UUID.UUIDString; }
     return t;
 }
 
-- (double)collectedThisMonth {
+- (double)collectedThisMonth { return [self collectedInMonth:PTMonth()]; }
+
+- (BOOL)hasBillThisMonth:(NSDictionary *)room {
     NSString *m = PTMonth();
+    for (NSDictionary *b in room[@"bills"]) if ([b[@"month"] isEqualToString:m]) return YES;
+    return NO;
+}
+
+- (void)billTotalsForMonth:(NSString *)m paid:(double *)paid unpaid:(double *)unpaid {
+    double p = 0, u = 0;
+    for (NSDictionary *h in self.houses)
+        for (NSDictionary *r in h[@"rooms"])
+            for (NSDictionary *b in r[@"bills"])
+                if ([b[@"month"] isEqualToString:m]) {
+                    if ([b[@"paid"] boolValue]) p += [b[@"total"] doubleValue];
+                    else u += [b[@"total"] doubleValue];
+                }
+    if (paid) *paid = p;
+    if (unpaid) *unpaid = u;
+}
+
+- (double)collectedInMonth:(NSString *)m {
     double t = 0;
     for (NSDictionary *h in self.houses)
         for (NSDictionary *r in h[@"rooms"])
@@ -276,7 +313,7 @@ static NSString *PTID(void) { return NSUUID.UUID.UUIDString; }
           @"unpaid": @[], @"ebike": @[@"201"]},
     ];
 
-    NSString *lastMonth = PTMonthOffset(-1), *now = PTMonth();
+    NSString *now = PTMonth();
     for (NSDictionary *sp in specs) {
         NSMutableDictionary *h = [@{@"id": PTID(), @"name": sp[@"name"], @"address": sp[@"addr"],
                                     @"services": [NSMutableArray array], @"rooms": [NSMutableArray array]} mutableCopy];
@@ -298,8 +335,23 @@ static NSString *PTID(void) { return NSUUID.UUID.UUIDString; }
                 readings[s[@"id"]] = @(start + (elec ? 95 + i * 6 : 4 + i % 3));
             }
             if ([v[2] length]) {
-                NSMutableDictionary *b = [self billForRoom:r house:h readings:readings other:0 month:lastMonth];
-                if (![sp[@"unpaid"] containsObject:v[0]]) { b[@"paid"] = @YES; b[@"paidMonth"] = now; }
+                // three months of history; last month may be unpaid
+                NSMutableDictionary *starts = [NSMutableDictionary dictionary], *steps = [NSMutableDictionary dictionary];
+                for (NSString *sid in readings) {
+                    double start = [r[@"meter"][sid] doubleValue];
+                    double step = [readings[sid] doubleValue] - start;
+                    starts[sid] = @(start); steps[sid] = @(step);
+                    r[@"meter"][sid] = @(start - 2 * step);
+                }
+                for (NSInteger back = 3; back >= 1; back--) {
+                    NSMutableDictionary *rd = [NSMutableDictionary dictionary];
+                    for (NSString *sid in readings)
+                        rd[sid] = @([starts[sid] doubleValue] + [steps[sid] doubleValue] * (2 - back) + (back == 2 && [steps[sid] doubleValue] > 20 ? 6 : 0));
+                    NSString *month = PTMonthOffset(-back);
+                    NSMutableDictionary *b = [self billForRoom:r house:h readings:rd other:0 month:month];
+                    BOOL unpaid = back == 1 && [sp[@"unpaid"] containsObject:v[0]];
+                    if (!unpaid) { b[@"paid"] = @YES; b[@"paidMonth"] = back == 1 ? now : PTMonthOffset(-back + 1); }
+                }
             }
             i++;
         }

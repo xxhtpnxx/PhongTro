@@ -52,7 +52,10 @@
         [PTSection title:head rows:rows],
         [PTSection title:nil rows:@[status]],
         [PTSection title:nil rows:@[
-            [PTRow button:@"Sao chép để gửi khách" color:PTTint() tap:^(UIView *src) {
+            [PTRow button:@"Ảnh hoá đơn + mã QR chuyển khoản" color:PTTint() tap:^(UIView *src) {
+                [ws.navigationController pushViewController:[[InvoiceVC alloc] initWithHouse:house room:room bill:bill] animated:YES];
+            }],
+            [PTRow button:@"Sao chép dạng chữ" color:PTTint() tap:^(UIView *src) {
                 UIPasteboard.generalPasteboard.string = [s billText:bill room:room house:house];
                 PTAlert(ws, @"Đã sao chép", @"Dán vào Zalo, Messenger hoặc tin nhắn để gửi cho người thuê.");
             }],

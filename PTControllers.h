@@ -29,5 +29,16 @@
 @interface DebtVC : PTTableVC
 @end
 
+@interface StatsVC : PTTableVC
+@end
+
+@interface MeterVC : PTTableVC
+- (instancetype)initWithHouse:(NSMutableDictionary *)house;
+@end
+
+@interface InvoiceVC : UIViewController
+- (instancetype)initWithHouse:(NSDictionary *)house room:(NSDictionary *)room bill:(NSDictionary *)bill;
+@end
+
 @interface SettingsVC : PTTableVC
 @end

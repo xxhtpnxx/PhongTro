@@ -35,6 +35,8 @@ typedef NS_ENUM(NSInteger, PTKind) {
 - (NSMutableDictionary *)makeBillForRoom:(NSMutableDictionary *)room house:(NSDictionary *)house
                                 readings:(NSDictionary<NSString *, NSNumber *> *)readings other:(double)other;
 - (void)setBill:(NSMutableDictionary *)bill paid:(BOOL)paid;
+- (double)previewTotalForRoom:(NSDictionary *)room house:(NSDictionary *)house readings:(NSDictionary *)readings;
+- (BOOL)hasBillThisMonth:(NSDictionary *)room;
 - (NSString *)billText:(NSDictionary *)bill room:(NSDictionary *)room house:(NSDictionary *)house;
 
 // Totals
@@ -44,5 +46,7 @@ typedef NS_ENUM(NSInteger, PTKind) {
 - (double)debtOfRoom:(NSDictionary *)room;
 - (double)debtOfHouse:(NSDictionary *)house;
 - (double)collectedThisMonth;
+- (double)collectedInMonth:(NSString *)month;
+- (void)billTotalsForMonth:(NSString *)month paid:(double *)paid unpaid:(double *)unpaid;
 - (NSArray<NSDictionary *> *)unpaidBills;   // @{ @"house", @"room", @"bill" }
 @end

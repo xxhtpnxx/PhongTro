@@ -168,6 +168,8 @@
     NSUInteger n = row.cols.count;
     while (_labels.count < n) {
         UILabel *l = [UILabel new];
+        l.opaque = NO;
+        l.backgroundColor = UIColor.clearColor;
         l.lineBreakMode = NSLineBreakByTruncatingTail;
         l.minimumScaleFactor = 0.7;
         [_box addSubview:l];
@@ -186,7 +188,8 @@
         l.numberOfLines = multi ? 3 : 1;
         l.adjustsFontSizeToFitWidth = !multi;
         l.attributedText = [c attrForStyle:row.style];
-        l.backgroundColor = c.pillColor ? [c.pillColor colorWithAlphaComponent:0.16] : nil;
+        l.opaque = NO;
+        l.backgroundColor = c.pillColor ? [c.pillColor colorWithAlphaComponent:0.16] : UIColor.clearColor;
         l.layer.masksToBounds = c.pillColor != nil;
     }
     _box.backgroundColor = [self baseColor];

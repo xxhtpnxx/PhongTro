@@ -48,7 +48,7 @@
             }],
             [PTRow button:@"Nhập dữ liệu từ bộ nhớ tạm" color:PTTint() tap:^(UIView *src) { [ws importData:src]; }],
             [PTRow button:@"Xoá hết, nạp lại dữ liệu mẫu" color:UIColor.systemRedColor tap:^(UIView *src) { [ws resetData:src]; }],
-        ]] foot:@"Dữ liệu lưu trên máy tại /var/mobile/Library/Application Support/PhongTro.\n\nPhòng Trọ 2.2.0"],
+        ]] foot:@"Dữ liệu lưu trên máy tại /var/mobile/Library/Application Support/PhongTro.\n\nPhòng Trọ 2.2.1"],
     ];
 }
 

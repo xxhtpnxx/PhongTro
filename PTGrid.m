@@ -25,8 +25,10 @@
 - (instancetype)cap:(NSString *)cap    { self.caption = cap; return self; }
 - (instancetype)dot:(UIColor *)color   { self.dotColor = color; return self; }
 - (instancetype)sz:(CGFloat)size       { self.size = size; return self; }
+- (instancetype)pill:(UIColor *)color  { self.pillColor = color; self.pillRadius = -1; return self; }
+- (instancetype)tag:(UIColor *)color   { self.pillColor = color; self.pillRadius = 7; return self; }
 
-- (BOOL)multiline { return self.sub.length || self.caption.length || self.width <= 0; }
+- (BOOL)multiline { return !self.pillColor && (self.sub.length || self.caption.length || self.width <= 0); }
 
 - (NSAttributedString *)attrForStyle:(PTRowStyle)st {
     NSMutableParagraphStyle *ps = [NSMutableParagraphStyle new];
@@ -44,7 +46,12 @@
     };
 
     if (st == PTRowHeader) {
-        add(self.text, [UIFont systemFontOfSize:12.5 weight:UIFontWeightSemibold], UIColor.secondaryLabelColor);
+        add(self.text, [UIFont systemFontOfSize:13 weight:UIFontWeightBold], UIColor.whiteColor);
+        return s;
+    }
+    if (self.pillColor) {
+        ps.alignment = NSTextAlignmentCenter;
+        add(self.text, [UIFont systemFontOfSize:self.pillRadius < 0 ? 12.5 : 13.5 weight:UIFontWeightBold], self.pillColor);
         return s;
     }
     if (self.caption.length) add([self.caption stringByAppendingString:@"\n"], [UIFont systemFontOfSize:12], subc);
@@ -70,7 +77,7 @@
     r.height = 52;
     return r;
 }
-+ (instancetype)header:(NSArray<PTCol *> *)cols { return [[[self cols:cols] as:PTRowHeader] h:36]; }
++ (instancetype)header:(NSArray<PTCol *> *)cols { return [[[self cols:cols] as:PTRowHeader] h:40]; }
 
 + (instancetype)button:(NSString *)title color:(UIColor *)color tap:(void (^)(UIView *))tap {
     return [[[[self cols:@[[[[PTCol t:title] center] c:color]]] as:PTRowButton] h:48] onTap:tap];
@@ -116,7 +123,7 @@
 // A row of the ruled table: a bordered box split by vertical rules.
 // Rows overlap by one hairline so neighbouring borders merge into one line.
 @interface PTGridCell : UITableViewCell
-- (void)setRow:(PTRow *)row pos:(NSInteger)pos;   // pos bit 1 = first, bit 2 = last
+- (void)setRow:(PTRow *)row pos:(NSInteger)pos zebra:(BOOL)zebra;   // pos bit 1 = first, bit 2 = last
 @end
 
 @implementation PTGridCell {
@@ -125,6 +132,7 @@
     NSMutableArray<UIView *> *_rules;
     PTRow *_row;
     NSInteger _pos;
+    BOOL _zebra;
 }
 
 - (instancetype)initWithStyle:(UITableViewCellStyle)style reuseIdentifier:(NSString *)rid {
@@ -147,16 +155,16 @@
 - (UIColor *)baseColor {
     switch (_row.style) {
         case PTRowHeader:
-        case PTRowTotal:  return PTHeadBG();
-        case PTRowDebt:   return PTDebtBG();
         case PTRowAccent: return PTTint();
-        default:          return UIColor.secondarySystemGroupedBackgroundColor;
+        case PTRowTotal:  return PTHeadBG();
+        default:          return _zebra ? PTZebra() : UIColor.secondarySystemGroupedBackgroundColor;
     }
 }
 
-- (void)setRow:(PTRow *)row pos:(NSInteger)pos {
+- (void)setRow:(PTRow *)row pos:(NSInteger)pos zebra:(BOOL)zebra {
     _row = row;
     _pos = pos;
+    _zebra = zebra;
     NSUInteger n = row.cols.count;
     while (_labels.count < n) {
         UILabel *l = [UILabel new];
@@ -178,6 +186,8 @@
         l.numberOfLines = multi ? 3 : 1;
         l.adjustsFontSizeToFitWidth = !multi;
         l.attributedText = [c attrForStyle:row.style];
+        l.backgroundColor = c.pillColor ? [c.pillColor colorWithAlphaComponent:0.16] : nil;
+        l.layer.masksToBounds = c.pillColor != nil;
     }
     _box.backgroundColor = [self baseColor];
     [self updateLineColors];
@@ -187,7 +197,9 @@
 - (void)updateLineColors {
     UIColor *line = UIColor.opaqueSeparatorColor;
     _box.layer.borderColor = [line resolvedColorWithTraitCollection:self.traitCollection].CGColor;
-    for (UIView *v in _rules) v.backgroundColor = line;
+    UIColor *rule = _row.style == PTRowHeader || _row.style == PTRowAccent
+        ? [UIColor colorWithWhite:1 alpha:0.28] : UIColor.separatorColor;
+    for (UIView *v in _rules) v.backgroundColor = rule;
 }
 
 - (void)traitCollectionDidChange:(UITraitCollection *)previous {
@@ -226,7 +238,20 @@
         PTCol *c = _row.cols[i];
         CGFloat w = c.width > 0 ? c.width : flexW;
         if (i == n - 1) w = r.size.width - x;
-        _labels[i].frame = CGRectMake(x + 9, 2, MAX(0, w - 18), r.size.height - 4);
+        CGRect cell = CGRectMake(x + 9, 2, MAX(0, w - 18), r.size.height - 4);
+        if (c.pillColor) {
+            // Size the label to its text and place it like a badge inside the cell
+            CGSize t = [_labels[i] sizeThatFits:CGSizeMake(CGFLOAT_MAX, 40)];
+            CGFloat pw = MIN(cell.size.width, ceil(t.width) + (c.pillRadius < 0 ? 18 : 14));
+            CGFloat ph = ceil(t.height) + 8;
+            CGFloat px = c.align == NSTextAlignmentRight ? CGRectGetMaxX(cell) - pw
+                       : c.align == NSTextAlignmentCenter ? CGRectGetMidX(cell) - pw / 2 : cell.origin.x;
+            _labels[i].frame = CGRectMake(px, CGRectGetMidY(cell) - ph / 2, pw, ph);
+            _labels[i].layer.cornerRadius = c.pillRadius < 0 ? ph / 2 : c.pillRadius;
+        } else {
+            _labels[i].frame = cell;
+            _labels[i].layer.cornerRadius = 0;
+        }
         x += w;
         if (i + 1 < n) _rules[i].frame = CGRectMake(x, 0, hair, r.size.height);
     }
@@ -331,8 +356,10 @@
         return c;
     }
     PTGridCell *c = [tv dequeueReusableCellWithIdentifier:@"g" forIndexPath:ip];
-    NSInteger n = (NSInteger)self.sections[ip.section].rows.count;
-    [c setRow:r pos:(ip.row == 0 ? 1 : 0) | (ip.row == n - 1 ? 2 : 0)];
+    NSArray<PTRow *> *rows = self.sections[ip.section].rows;
+    NSInteger n = (NSInteger)rows.count;
+    BOOL table = rows.firstObject.style == PTRowHeader;
+    [c setRow:r pos:(ip.row == 0 ? 1 : 0) | (ip.row == n - 1 ? 2 : 0) zebra:table && ip.row > 0 && ip.row % 2 == 0];
     return c;
 }
 

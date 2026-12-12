@@ -25,11 +25,11 @@
     for (NSDictionary *it in items) {
         NSMutableDictionary *h = it[@"house"], *r = it[@"room"], *b = it[@"bill"];
         NSString *who = [r[@"tenantName"] length] ? r[@"tenantName"] : @"(đã trả phòng)";
-        PTRow *row = [[[PTRow cols:@[
+        PTRow *row = [[PTRow cols:@[
             [[[PTCol t:[NSString stringWithFormat:@"%@ · %@", r[@"name"], who]] b] s:h[@"name"]],
             [[PTCol t:b[@"month"]] w:84],
-            [[[[[PTCol t:PTNumber([b[@"total"] doubleValue])] w:110] right] b] c:UIColor.systemRedColor],
-        ]] as:PTRowDebt] h:58];
+            [[[[PTCol t:PTNumber([b[@"total"] doubleValue])] w:110] right] pill:UIColor.systemRedColor],
+        ]] h:58];
         [row onTap:^(UIView *src) { [ws actionsForHouse:h room:r bill:b src:src]; }];
         [rows addObject:row];
     }

@@ -85,13 +85,12 @@
     NSMutableDictionary *house = _h, *room = _r;
     for (NSMutableDictionary *b in _r[@"bills"]) {
         BOOL paid = [b[@"paid"] boolValue];
-        PTCol *st = [[[[PTCol t:paid ? @"Đã thu" : @"Còn nợ"] w:108] center] b];
-        st.color = paid ? UIColor.systemGreenColor : UIColor.systemRedColor;
+        PTCol *st = [[[PTCol t:paid ? @"Đã thu" : @"Còn nợ"] w:108] center];
+        [st pill:paid ? UIColor.systemGreenColor : UIColor.systemRedColor];
         PTRow *row = [[PTRow cols:@[[[[PTCol t:b[@"month"]] w:92] b], [[PTCol t:PTMoney([b[@"total"] doubleValue])] right], st]]
                       onTap:^(UIView *src) {
             [ws.navigationController pushViewController:[[BillVC alloc] initWithHouse:house room:room bill:b] animated:YES];
         }];
-        if (!paid) [row as:PTRowDebt];
         [bills addObject:row];
     }
     if (bills.count == 1) [bills addObject:[PTRow note:@"Chưa có hoá đơn."]];

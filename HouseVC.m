@@ -89,8 +89,8 @@
     [secs addObject:[PTSection title:nil rows:@[[PTRow control:_seg height:48 boxed:NO]]]];
 
     NSMutableArray *rows = [NSMutableArray arrayWithObject:[PTRow header:@[
-        [[PTCol t:@"Phòng"] w:68], [PTCol t:@"Người thuê"],
-        [[[PTCol t:@"Giá"] w:94] right], [[[PTCol t:@"Còn nợ"] w:94] right]]]];
+        [[PTCol t:@"Phòng"] w:74], [PTCol t:@"Người thuê"],
+        [[[PTCol t:@"Giá"] w:74] right], [[[PTCol t:@"Trạng thái"] w:108] right]]]];
 
     NSInteger f = _seg.selectedSegmentIndex;
     for (NSMutableDictionary *r in rooms) {
@@ -98,16 +98,16 @@
         double d = [s debtOfRoom:r];
         if ((f == 1 && !rented) || (f == 2 && rented) || (f == 3 && d <= 0)) continue;
 
-        PTCol *who = rented
-            ? [[PTCol t:r[@"tenantName"]] dot:d > 0 ? UIColor.systemRedColor : UIColor.systemGreenColor]
-            : [[[PTCol t:@"Trống"] dot:UIColor.systemGrayColor] c:UIColor.secondaryLabelColor];
-        PTCol *debtCol2 = [[[PTCol t:d > 0 ? PTNumber(d) : @"—"] w:94] right];
-        if (d > 0) [debtCol2 b].color = UIColor.systemRedColor;
-        else debtCol2.color = UIColor.tertiaryLabelColor;
+        PTCol *who = rented ? [PTCol t:r[@"tenantName"]] : [[PTCol t:@"Phòng trống"] c:UIColor.secondaryLabelColor];
+        PTCol *status;
+        if (d > 0)                         status = [[PTCol t:[@"Nợ " stringByAppendingString:PTK(d)]] pill:UIColor.systemRedColor];
+        else if (!rented)                  status = [[PTCol t:@"Trống"] pill:UIColor.systemGrayColor];
+        else if ([r[@"bills"] count] == 0) status = [[PTCol t:@"Chưa tính"] pill:UIColor.systemOrangeColor];
+        else                               status = [[PTCol t:@"Đã đóng"] pill:UIColor.systemGreenColor];
 
-        PTRow *row = [PTRow cols:@[[[[PTCol t:r[@"name"]] w:68] b], who,
-                                   [[[PTCol t:PTNumber([r[@"price"] doubleValue])] w:94] right], debtCol2]];
-        if (d > 0) [row as:PTRowDebt];
+        PTRow *row = [PTRow cols:@[[[[PTCol t:r[@"name"]] w:74] tag:PTTint()], who,
+                                   [[[PTCol t:PTK([r[@"price"] doubleValue])] w:74] right],
+                                   [[status w:108] right]]];
         NSMutableDictionary *house = _h;
         [row onTap:^(UIView *src) {
             [ws.navigationController pushViewController:[[RoomVC alloc] initWithHouse:house room:r] animated:YES];
@@ -115,8 +115,16 @@
         [row onDelete:^{ [ws confirmDeleteRoom:r]; }];
         [rows addObject:row];
     }
-    if (rows.count == 1)
+    if (rows.count == 1) {
         [rows addObject:[PTRow note:rooms.count ? @"Không có phòng nào khớp bộ lọc." : @"Chưa có phòng. Bấm + để thêm phòng."]];
+    } else {
+        PTCol *td = [[[PTCol t:debt > 0 ? PTK(debt) : @"0"] w:108] right];
+        td.color = debt > 0 ? UIColor.systemRedColor : UIColor.systemGreenColor;
+        [rows addObject:[[[PTRow cols:@[
+            [[PTCol t:@"Tổng"] w:74],
+            [PTCol t:[NSString stringWithFormat:@"%ld/%lu thuê", (long)[s rentedCount:_h], (unsigned long)rooms.count]],
+            [[[PTCol t:PTK([s rentOfHouse:_h])] w:74] right], td]] as:PTRowTotal] h:48]];
+    }
 
     [secs addObject:[[PTSection title:[NSString stringWithFormat:@"Danh sách phòng (%lu)", (unsigned long)rooms.count] rows:rows]
                      foot:@"Vuốt sang trái để xoá phòng."]];

@@ -31,7 +31,7 @@
 
     NSMutableArray *rows = [NSMutableArray arrayWithObject:[PTRow header:@[
         [PTCol t:@"Nhà"], [[[PTCol t:@"Phòng"] w:58] right],
-        [[[PTCol t:@"Thu/tháng"] w:104] right], [[[PTCol t:@"Còn nợ"] w:98] right]]]];
+        [[[PTCol t:@"Thu/tháng"] w:104] right], [[[PTCol t:@"Công nợ"] w:98] right]]]];
 
     for (NSMutableDictionary *h in s.houses) {
         double d = [s debtOfHouse:h];
@@ -39,16 +39,15 @@
         NSString *sub = [h[@"address"] length]
             ? [NSString stringWithFormat:@"%lu phòng · %@", (unsigned long)count, h[@"address"]]
             : [NSString stringWithFormat:@"%lu phòng", (unsigned long)count];
-        PTCol *debtCol = [[[[PTCol t:d > 0 ? PTNumber(d) : @"Đủ"] w:98] right] b];
-        debtCol.color = d > 0 ? UIColor.systemRedColor : UIColor.systemGreenColor;
+        PTCol *debtCol = d > 0 ? [[[[PTCol t:[@"Nợ " stringByAppendingString:PTK(d)]] w:98] right] pill:UIColor.systemRedColor]
+                               : [[[[PTCol t:@"Đủ"] w:98] right] pill:UIColor.systemGreenColor];
 
         PTRow *r = [[PTRow cols:@[
             [[[PTCol t:h[@"name"]] b] s:sub],
             [[[PTCol t:[NSString stringWithFormat:@"%ld/%lu", (long)[s rentedCount:h], (unsigned long)count]] w:58] right],
-            [[[PTCol t:PTNumber([s rentOfHouse:h])] w:104] right],
+            [[[PTCol t:PTK([s rentOfHouse:h])] w:104] right],
             debtCol,
         ]] h:64];
-        if (d > 0) [r as:PTRowDebt];
         [r onTap:^(UIView *src) {
             [ws.navigationController pushViewController:[[HouseVC alloc] initWithHouse:h] animated:YES];
         }];
@@ -59,12 +58,12 @@
     if (s.houses.count == 0) {
         [rows addObject:[PTRow note:@"Chưa có nhà nào. Bấm + để thêm nhà."]];
     } else {
-        PTCol *total = [[[PTCol t:PTNumber(debt)] w:98] right];
+        PTCol *total = [[[PTCol t:PTK(debt)] w:98] right];
         total.color = debt > 0 ? UIColor.systemRedColor : UIColor.systemGreenColor;
         [rows addObject:[[[PTRow cols:@[
             [PTCol t:@"Tổng"],
             [[[PTCol t:[NSString stringWithFormat:@"%ld/%ld", (long)rented, (long)rooms]] w:58] right],
-            [[[PTCol t:PTNumber(rent)] w:104] right],
+            [[[PTCol t:PTK(rent)] w:104] right],
             total,
         ]] as:PTRowTotal] h:48]];
     }

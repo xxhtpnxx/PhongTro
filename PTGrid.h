@@ -11,7 +11,8 @@ typedef NS_ENUM(NSInteger, PTRowStyle) {
 @property (nonatomic, copy) NSString *text, *sub, *caption;
 @property (nonatomic) CGFloat width, size;          // width 0 = flexible
 @property (nonatomic) NSTextAlignment align;
-@property (nonatomic, strong) UIColor *color, *dotColor;
+@property (nonatomic, strong) UIColor *color, *dotColor, *pillColor;
+@property (nonatomic) CGFloat pillRadius;           // -1 = capsule
 @property (nonatomic) BOOL bold;
 + (instancetype)t:(NSString *)text;
 - (instancetype)w:(CGFloat)width;
@@ -23,6 +24,8 @@ typedef NS_ENUM(NSInteger, PTRowStyle) {
 - (instancetype)cap:(NSString *)caption;
 - (instancetype)dot:(UIColor *)color;
 - (instancetype)sz:(CGFloat)size;
+- (instancetype)pill:(UIColor *)color;   // rounded status label (Đã đóng / Nợ …)
+- (instancetype)tag:(UIColor *)color;    // rounded-rect badge (room number)
 @end
 
 @interface PTRow : NSObject

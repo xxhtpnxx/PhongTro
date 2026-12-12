@@ -22,6 +22,11 @@ NSString *PTQty(double v) {
     return [[NSString stringWithFormat:@"%.1f", v] stringByReplacingOccurrencesOfString:@"." withString:@","];
 }
 
+NSString *PTK(double v) {
+    if (fabs(v) < 1000) return PTNumber(v);
+    return [PTNumber(round(v / 1000)) stringByAppendingString:@"k"];
+}
+
 static NSString *PTFormat(NSDate *d, NSString *fmt) {
     NSDateFormatter *f = [NSDateFormatter new];
     f.dateFormat = fmt;
@@ -56,7 +61,8 @@ static UIColor *PTDyn(uint32_t light, uint32_t dark) {
 
 UIColor *PTTint(void)   { static UIColor *c; if (!c) c = PTDyn(0x0a8570, 0x30c2a5); return c; }
 UIColor *PTDebtBG(void) { static UIColor *c; if (!c) c = PTDyn(0xfff1f0, 0x2a1514); return c; }
-UIColor *PTHeadBG(void) { static UIColor *c; if (!c) c = PTDyn(0xeef1f0, 0x232826); return c; }
+UIColor *PTHeadBG(void) { static UIColor *c; if (!c) c = PTDyn(0xeef4f2, 0x16302b); return c; }
+UIColor *PTZebra(void)  { static UIColor *c; if (!c) c = PTDyn(0xf7f8fa, 0x252527); return c; }
 
 UIColor *PTKindColor(NSInteger kind) {
     switch (kind) {

@@ -28,7 +28,7 @@
         NSString *sub = [sv[@"auto"] boolValue] ? @"Tự thêm cho phòng mới" : nil;
         PTRow *r = [[PTRow cols:@[
             [[[PTCol t:sv[@"name"]] b] s:sub],
-            [[[[PTCol t:PTKindName(k)] w:104] c:PTKindColor(k)] sz:13],
+            [[[PTCol t:@[@"Chỉ số", @"Cố định", @"Số lượng"][MIN(MAX(k, 0), 2)]] w:104] pill:PTKindColor(k)],
             [[[[[PTCol t:PTNumber([sv[@"price"] doubleValue])] w:104] right] b] s:[@"/" stringByAppendingString:sv[@"unit"] ?: @""]],
         ]] h:58];
         [r onTap:^(UIView *src) {

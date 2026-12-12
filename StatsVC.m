@@ -145,12 +145,10 @@ static NSString *PTMillions(double v) {
     double got = [s collectedInMonth:now], gotPrev = [s collectedInMonth:prev];
 
     NSString *change;
-    UIColor *changeColor = UIColor.secondaryLabelColor;
     NSString *prevShort = [@"T" stringByAppendingString:@([[prev componentsSeparatedByString:@"/"].firstObject integerValue]).stringValue];
     if (gotPrev > 0) {
         double pct = (got - gotPrev) / gotPrev * 100;
         change = [NSString stringWithFormat:@"%@ %.0f%% so với %@", pct >= 0 ? @"▲" : @"▼", fabs(pct), prevShort];
-        changeColor = pct >= 0 ? UIColor.systemGreenColor : UIColor.systemRedColor;
     } else {
         change = [NSString stringWithFormat:@"%@: chưa có", prevShort];
     }
